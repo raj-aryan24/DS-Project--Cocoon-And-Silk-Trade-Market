@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cocoon and Silk Marketplace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">&#10047;</span>
+    <div>
+      <h1>Cocoon &amp; Silk Marketplace</h1>
+      <p>Data Structures &amp; Algorithms Practical Project &middot; Java</p>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+</header>
+
+<div class="layout">
+  <!-- ================= SIDEBAR ================= -->
+  <nav class="sidebar">
+    <a class="nav active" data-view="home">Overview</a>
+
+    <div class="nav-group">Phase 1 &middot; Linear DS</div>
+    <a class="nav" data-view="inventory">Inventory (Linked List)</a>
+    <a class="nav" data-view="orders">Orders (Queue)</a>
+    <a class="nav" data-view="bill">Bill Calculator (Stack)</a>
+
+    <div class="nav-group">Phase 2 &middot; Trees &amp; Graphs</div>
+    <a class="nav" data-view="bst">Product Index (BST)</a>
+    <a class="nav" data-view="category">Category Tree</a>
+    <a class="nav" data-view="graph">Market Routes (Graph)</a>
+
+    <div class="nav-group">Phase 3 &middot; Search &amp; Sort</div>
+    <a class="nav" data-view="search">Search Products</a>
+    <a class="nav" data-view="sort">Sort Catalogue</a>
+    <a class="nav" data-view="performance">Performance</a>
+
+    <div class="nav-group">Phase 4 &middot; Algorithms</div>
+    <a class="nav" data-view="greedy">Smart Buy (Greedy)</a>
+    <a class="nav" data-view="dp">Truck Loader (DP)</a>
+    <a class="nav" data-view="backtrack">Exact Lots (Backtracking)</a>
+  </nav>
+
+  <main>
+    <!-- ================= OVERVIEW ================= -->
+    <section id="view-home" class="view active">
+      <h2>Overview</h2>
+      <p class="lead">An online marketplace where sericulture farmers list <b>cocoon</b> lots and reelers/weavers list <b>silk</b>,
+        and buyers search, sort, order and plan purchases. Every feature is powered by a data structure or algorithm
+        from the syllabus, implemented by hand in Java.</p>
+      <div class="stats" id="stats"></div>
+      <div class="phase-grid">
+        <div class="phase-card"><span class="tag">Phase 1 &middot; CLO1</span><h3>Linear Data Structures</h3>
+          <ul><li>Product records as input data</li><li>Singly linked list inventory &mdash; insert, delete, traverse</li>
+            <li>Stack (linked list) &mdash; undo history</li><li>Queue (linked list) &mdash; buyer orders</li>
+            <li>Stack-based bill expression evaluator</li></ul></div>
+        <div class="phase-card"><span class="tag">Phase 2 &middot; CLO2</span><h3>Trees &amp; Graphs</h3>
+          <ul><li>Binary tree of categories</li><li>Inorder / preorder / postorder</li>
+            <li>Binary search tree index by product ID</li><li>Market graph &mdash; adjacency list &amp; matrix</li>
+            <li>BFS traversal &amp; fewest-stop routes</li></ul></div>
+        <div class="phase-card"><span class="tag">Phase 3 &middot; CLO2</span><h3>Searching &amp; Sorting</h3>
+          <ul><li>Linear search by keyword</li><li>Binary search by ID</li>
+            <li>Merge sort &amp; insertion sort</li><li>Comparison-count performance table</li>
+            <li>Sort &rarr; search workflow</li></ul></div>
+        <div class="phase-card"><span class="tag">Phase 4 &middot; CLO3</span><h3>Algorithmic Problem Solving</h3>
+          <ul><li>Greedy: max kg within budget</li><li>DP: 0/1 knapsack truck loading</li>
+            <li>Backtracking: exact-quantity lot combinations</li><li>Plans turn into real queued orders</li>
+            <li>TestRunner for final testing</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 1: INVENTORY ================= -->
+    <section id="view-inventory" class="view">
+      <h2>Inventory <small>Singly Linked List &middot; Stack for Undo</small></h2>
+      <div class="panel">
+        <h3>Add a lot (insert at tail of linked list)</h3>
+        <form id="addForm" class="form-grid">
+          <label>Name<input name="name" required placeholder="e.g. Bivoltine Cocoon"></label>
+          <label>Category<select name="category"><option>Cocoon</option><option>Silk</option></select></label>
+          <label>Variety<select name="variety"><option>Mulberry</option><option>Tasar</option><option>Eri</option><option>Muga</option></select></label>
+          <label>Grade<select name="grade"><option>A</option><option>B</option><option>C</option></select></label>
+          <label>Price (Rs./kg)<input name="pricePerKg" type="number" step="0.01" min="1" required></label>
+          <label>Quantity (kg)<input name="quantityKg" type="number" step="1" min="1" required></label>
+          <label>Seller<input name="seller" required></label>
+          <label>Market<input name="market" required placeholder="e.g. Ramanagara" list="marketList"></label>
+          <button class="btn primary" type="submit">Add Lot</button>
+        </form>
+        <datalist id="marketList"></datalist>
+      </div>
+      <div class="panel">
+        <div class="row-between">
+          <h3>Linked list traversal (head &rarr; tail)</h3>
+          <div class="undo-box"><span id="undoInfo" class="muted"></span>
+            <button class="btn" id="undoBtn">Undo (pop stack)</button></div>
+        </div>
+        <div id="chain" class="chain"></div>
+        <div class="table-wrap"><table id="productTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 1: ORDERS ================= -->
+    <section id="view-orders" class="view">
+      <h2>Buyer Orders <small>Queue (FIFO) using Linked List</small></h2>
+      <div class="panel">
+        <h3>Place order (enqueue at rear)</h3>
+        <form id="orderForm" class="form-grid">
+          <label>Buyer<input name="buyer" required></label>
+          <label>Product<select name="productId" id="orderProduct"></select></label>
+          <label>Quantity (kg)<input name="quantityKg" type="number" step="0.01" min="0.01" required></label>
+          <button class="btn primary" type="submit">Place Order</button>
+        </form>
+        <p class="muted">The bill (quantity &times; price) is computed by the stack-based expression evaluator.</p>
+      </div>
+      <div class="panel">
+        <div class="row-between"><h3>Pending queue</h3><button class="btn primary" id="processBtn">Process next (dequeue front)</button></div>
+        <div id="queueVisual" class="queue"></div>
+      </div>
+      <div class="panel"><h3>Processed orders</h3><div class="table-wrap"><table id="processedTable"></table></div></div>
+    </section>
+
+    <!-- ================= PHASE 1: BILL ================= -->
+    <section id="view-bill" class="view">
+      <h2>Bill Calculator <small>Stack-based Expression Handling</small></h2>
+      <div class="panel">
+        <form id="exprForm" class="inline-form">
+          <input name="expr" value="(120 * 680) + (40 * 5200) + 1500" class="grow">
+          <button class="btn primary">Evaluate</button>
+        </form>
+        <p class="muted">Try: <code>25*680 + 150</code> &middot; <code>[200 - 15] * 520 / 2</code> &middot; <code>(1 + 2</code> (unbalanced)</p>
+        <div id="exprResult"></div>
+      </div>
+      <div class="panel explain">
+        <h3>How it works</h3>
+        <ol><li><b>Bracket check</b> &mdash; push every opening bracket, pop on a closing one; the stack must end empty.</li>
+          <li><b>Infix &rarr; postfix</b> &mdash; numbers go to output; operators wait on a stack until an operator of lower precedence arrives.</li>
+          <li><b>Evaluate postfix</b> &mdash; push numbers; on an operator pop two, apply, push the result.</li></ol>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 2: BST ================= -->
+    <section id="view-bst" class="view">
+      <h2>Product Index <small>Binary Search Tree keyed by Product ID</small></h2>
+      <div class="panel">
+        <form id="bstForm" class="inline-form">
+          <input name="id" type="number" placeholder="Product ID e.g. 113" required>
+          <button class="btn primary">Search in BST</button>
+        </form>
+        <div id="bstResult"></div>
+        <div id="bstSvg" class="svg-wrap"></div>
+        <div id="bstInfo" class="traversals"></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 2: CATEGORY TREE ================= -->
+    <section id="view-category" class="view">
+      <h2>Category Tree <small>Binary Tree for Structured Storage</small></h2>
+      <div class="panel">
+        <div id="catSvg" class="svg-wrap"></div>
+        <div id="catInfo" class="traversals"></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 2: GRAPH ================= -->
+    <section id="view-graph" class="view">
+      <h2>Market Routes <small>Graph &middot; Adjacency List / Matrix &middot; BFS</small></h2>
+      <div class="panel">
+        <form id="bfsForm" class="form-grid">
+          <label>Start market<select name="from" id="bfsFrom"></select></label>
+          <label>Destination (optional)<select name="to" id="bfsTo"></select></label>
+          <button class="btn primary">Run BFS</button>
+        </form>
+        <div id="bfsResult"></div>
+      </div>
+      <div class="two-col">
+        <div class="panel"><h3>Adjacency list</h3><div id="adjList"></div></div>
+        <div class="panel"><h3>Adjacency matrix (km, 0 = no route)</h3><div class="table-wrap"><table id="matrix" class="matrix"></table></div></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 3: SEARCH ================= -->
+    <section id="view-search" class="view">
+      <h2>Search Products <small>Linear Search vs Binary Search</small></h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Linear search (keyword, unsorted list)</h3>
+          <form id="linForm" class="inline-form"><input name="q" placeholder="e.g. muga, Guwahati, Ravi" required class="grow"><button class="btn primary">Search</button></form>
+          <div id="linResult"></div>
+        </div>
+        <div class="panel">
+          <h3>Binary search (by ID, after merge sort)</h3>
+          <form id="binForm" class="inline-form"><input name="id" type="number" placeholder="e.g. 111" required class="grow"><button class="btn primary">Search</button></form>
+          <div id="binResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 3: SORT ================= -->
+    <section id="view-sort" class="view">
+      <h2>Sort Catalogue <small>Merge Sort / Insertion Sort</small></h2>
+      <div class="panel">
+        <form id="sortForm" class="form-grid">
+          <label>Sort by<select name="by"><option value="price">Price per kg</option><option value="quantity">Quantity</option>
+            <option value="value">Lot value</option><option value="grade">Grade</option><option value="name">Name</option><option value="id">ID</option></select></label>
+          <label>Order<select name="order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
+          <label>Algorithm<select name="algo"><option value="merge">Merge sort</option><option value="insertion">Insertion sort</option></select></label>
+          <button class="btn primary">Sort</button>
+        </form>
+        <div id="sortInfo"></div>
+        <div class="table-wrap"><table id="sortTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 3: PERFORMANCE ================= -->
+    <section id="view-performance" class="view">
+      <h2>Performance Comparison <small>Basic Efficiency Understanding</small></h2>
+      <div class="panel">
+        <button class="btn primary" id="perfBtn">Run comparison</button>
+        <div class="table-wrap"><table id="perfTable"></table></div>
+        <div id="perfBars"></div>
+      </div>
+      <div class="panel explain">
+        <h3>What the numbers show</h3>
+        <table class="plain">
+          <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th><th>Needs sorted data?</th></tr>
+          <tr><td>Linear search</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>No</td></tr>
+          <tr><td>Binary search</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td><td>O(1)</td><td>Yes</td></tr>
+          <tr><td>Insertion sort</td><td>O(n)</td><td>O(n&sup2;)</td><td>O(n&sup2;)</td><td>O(1)</td><td>&mdash;</td></tr>
+          <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>&mdash;</td></tr>
+        </table>
+        <p>Insertion sort is fine for the small catalogue (or nearly-sorted data), but its comparisons grow like n&sup2;.
+          Merge sort grows like n log n, so it wins clearly as the marketplace grows. Binary search needs only about log&#8322;n
+          checks, but the data must be sorted first &mdash; that is why the app runs merge sort before binary search.</p>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 4: GREEDY ================= -->
+    <section id="view-greedy" class="view">
+      <h2>Smart Buy <small>Greedy &middot; Fractional Knapsack</small></h2>
+      <div class="panel">
+        <p class="muted">Get the <b>maximum kilograms</b> for a budget. Greedy choice: always buy from the cheapest lot (Rs./kg) first; lots can be split.</p>
+        <form id="greedyForm" class="form-grid">
+          <label>Budget (Rs.)<input name="budget" type="number" value="150000" min="1" required></label>
+          <label>Category<select name="category"><option value="">Any</option><option selected>Cocoon</option><option>Silk</option></select></label>
+          <label>Variety<select name="variety"><option value="">Any</option><option selected>Mulberry</option><option>Tasar</option><option>Eri</option><option>Muga</option></select></label>
+          <label>Buyer name<input name="buyer" value="Smart Buyer"></label>
+          <label class="check"><input type="checkbox" name="placeOrders" value="true"> Place these as orders in the queue</label>
+          <button class="btn primary">Plan purchase</button>
+        </form>
+        <div id="greedyResult"></div>
+      </div>
+    </section>
+
+    <!-- ================= PHASE 4: DP ================= -->
+    <section id="view-dp" class="view">
+      <h2>Truck Loader <small>Dynamic Programming &middot; 0/1 Knapsack</small></h2>
+      <div class="panel">
+        <p class="muted">Lots are sealed bags, so each lot is taken <b>whole or not at all</b>. Choose lots that give the
+          <b>highest total value</b> without crossing the truck's capacity.</p>
+        <form id="dpForm" class="form-grid">
+          <label>Truck capacity (kg)<input name="capacity" type="number" value="300" min="1" max="10000" required></label>
+          <label>Pick-up market<select name="market" id="dpMarket"><option value="">All markets</option></select></label>
+          <label>Category<select name="category"><option value="">Any</option><option>Cocoon</option><option>Silk</option></select></label>
+          <button class="btn primary">Optimise load</button>
+        </form>
+        <div id="dpResult"></div>
+      </div>
+      <div class="panel explain"><h3>Recurrence</h3>
+        <p><code>dp[i][w] = max( dp[i-1][w], dp[i-1][w - weight<sub>i</sub>] + value<sub>i</sub> )</code> &mdash; skip lot <i>i</i>, or take it if it fits.
+          The answer is <code>dp[n][W]</code>; walking back through the table tells which lots were taken. Time and space O(n &times; W).</p></div>
+    </section>
+
+    <!-- ================= PHASE 4: BACKTRACKING ================= -->
+    <section id="view-backtrack" class="view">
+      <h2>Exact Lots <small>Backtracking &middot; Subset Sum</small></h2>
+      <div class="panel">
+        <p class="muted">A reeling unit needs <b>exactly</b> a certain number of kg made from whole lots. Backtracking tries
+          adding lots one at a time and undoes a choice when it cannot lead to the target.</p>
+        <form id="btForm" class="form-grid">
+          <label>Required quantity (kg)<input name="target" type="number" value="200" min="1" required></label>
+          <label>Category<select name="category"><option value="">Any</option><option selected>Cocoon</option><option>Silk</option></select></label>
+          <button class="btn primary">Find combinations</button>
+        </form>
+        <div id="btResult"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
